@@ -1,0 +1,124 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For each nonnegative integer $r$, determine exactly which nonnegative integers $c$ can occur.",
+      "id": "parameters",
+      "lean_fragment": "∀ r c : ℕ,",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The witnesses are a finite abelian group $G$ and a symmetric connection set $S\\subseteq G$ of size $r$ such that",
+      "id": "finite-abelian-witness",
+      "lean_fragment": "  ∃ (G : Type) (_ : Finite G) (instG : AddCommGroup G),\n    letI : AddCommGroup G := instG\n    ∃ S : Set G,\n      0 ∉ S ∧ (∀ a ∈ S, -a ∈ S) ∧ Nat.card S = r ∧\n        sheffieldXiCayleyTripleCount S = 2 * c",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The connection set satisfies $0\\notin S$ and $S=-S$. There is no bound on the group order, and $S$ need not generate $G$.",
+      "id": "connection-set",
+      "lean_fragment": "      0 ∉ S ∧ (∀ a ∈ S, -a ∈ S) ∧ Nat.card S = r ∧\n        sheffieldXiCayleyTripleCount S = 2 * c",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The witnesses are a finite abelian group $G$ and a symmetric connection set $S\\subseteq G$ of size $r$ such that\n\n$$\\left|\\{(x,y,z)\\in S^3 \\mid x+y=z\\}\\right|=2c.$$",
+      "id": "ordered-triples",
+      "lean_fragment": "noncomputable def sheffieldXiCayleyTripleCount {G : Type} [AddCommGroup G] (S : Set G) : ℕ :=\n  Nat.card {t : S × S × S // (t.1 : G) + (t.2.1 : G) = (t.2.2 : G)}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The triples are ordered and their entries may repeat. In the corresponding simple undirected Cayley graph, vertices $u,v$ are adjacent when $v-u\\in S$. The open neighborhood of each vertex contains $r$ vertices and induces $c$ unordered edges.",
+      "id": "neighborhood-edges",
+      "lean_fragment": "      0 ∉ S ∧ (∀ a ∈ S, -a ∈ S) ∧ Nat.card S = r ∧\n        sheffieldXiCayleyTripleCount S = 2 * c",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The Lean target gives a numerical criterion by enumerating relation tables. Put $I=\\{0,\\ldots,r-1\\}$, with $I$ empty when $r=0$, and let $e_i$ be the $i$-th unit vector of $\\mathbb{Z}^r$. For each involution $\\nu:I\\to I$ and each set of ordered triples $T\\subseteq I^3$, form the lattice",
+      "id": "relation-table",
+      "lean_fragment": "  ∃ (inv : Fin r → Fin r) (T : Finset (Fin r × Fin r × Fin r)),\n    let e := @sheffieldXiCayleyBasisVector r\n    let L := sheffieldXiCayleyRelationLattice inv T\n    Function.Involutive inv ∧ T.card = 2 * c ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$L=\\big\\langle e_i+e_{\\nu(i)}\\ (i\\in I),\\ e_i+e_j-e_k\\ ((i,j,k)\\in T)\\big\\rangle_{\\mathbb{Z}}\\subseteq\\mathbb{Z}^r.$$",
+      "id": "integer-span",
+      "lean_fragment": "def sheffieldXiCayleyBasisVector {r : ℕ} (i : Fin r) : Fin r → ℤ :=\n  fun j => if j = i then 1 else 0\n\n/-- The integer span of the specified inverse relations and ordered triple relations. -/\nnoncomputable def sheffieldXiCayleyRelationLattice {r : ℕ} (inv : Fin r → Fin r)\n    (T : Finset (Fin r × Fin r × Fin r)) : Submodule ℤ (Fin r → ℤ) :=\n  let e := @sheffieldXiCayleyBasisVector r\n  Submodule.span ℤ\n    ({v | ∃ i, v = e i + e (inv i)} ∪\n      {v | ∃ t ∈ T, v = e t.1 + e t.2.1 - e t.2.2})",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Keep the table precisely when all three conditions hold.\n\n- $e_i\\notin L$ for every $i\\in I$.\n- $e_i-e_j\\notin L$ for all distinct $i,j\\in I$.\n- $e_i+e_j-e_k\\notin L$ for every $(i,j,k)\\in I^3\\setminus T$.",
+      "id": "lattice-exclusions",
+      "lean_fragment": "      (∀ i, e i ∉ L) ∧\n      (∀ i j, i ≠ j → e i - e j ∉ L) ∧\n      (∀ t : Fin r × Fin r × Fin r, t ∉ T → e t.1 + e t.2.1 - e t.2.2 ∉ L)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that $c$ is realizable if and only if some retained table has $|T|=2c$.",
+      "id": "two-directions",
+      "lean_fragment": "  ∀ r c : ℕ, sheffieldXiCayleyRealizable r c ↔ sheffieldXiCayleyRelationCriterion r c",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-f42b10366d2944d172392f08e7691d46e4570210",
+  "reading": {
+    "en": {
+      "contribution": "The frozen target uses an exact arithmetic criterion based on an inverse index map, all true ordered triple relations, and integer-span exclusions. Each retained table can be realized in a finite quotient.",
+      "credit": "Nathan S. Sheffield and Zoe Xi pose the classification in arXiv:2507.14473v1, section 1.2 on page 3 and section 4 on pages 5–7. They credit Caro, Lauri, Mifsud, Yuster and Zarb for earlier clique-product constructions. TrureTuring gives the separate obstruction at degree and count five.",
+      "motivation": "For each degree, Sheffield and Xi ask which local edge counts a finite abelian Cayley graph can realize. Their construction intervals and necessary bounds describe parts of that range.",
+      "statement": "For each nonnegative integer $r$, determine exactly which nonnegative integers $c$ can occur. The witnesses are a finite abelian group $G$ and a symmetric connection set $S\\subseteq G$ of size $r$ such that\n\n$$\\left|\\{(x,y,z)\\in S^3 \\mid x+y=z\\}\\right|=2c.$$\n\nThe Lean target gives a numerical criterion by enumerating relation tables. Put $I=\\{0,\\ldots,r-1\\}$, with $I$ empty when $r=0$, and let $e_i$ be the $i$-th unit vector of $\\mathbb{Z}^r$. For each involution $\\nu:I\\to I$ and each set of ordered triples $T\\subseteq I^3$, form the lattice\n\n$$L=\\big\\langle e_i+e_{\\nu(i)}\\ (i\\in I),\\ e_i+e_j-e_k\\ ((i,j,k)\\in T)\\big\\rangle_{\\mathbb{Z}}\\subseteq\\mathbb{Z}^r.$$\n\nKeep the table precisely when all three conditions hold.\n\n- $e_i\\notin L$ for every $i\\in I$.\n- $e_i-e_j\\notin L$ for all distinct $i,j\\in I$.\n- $e_i+e_j-e_k\\notin L$ for every $(i,j,k)\\in I^3\\setminus T$.\n\nProve that $c$ is realizable if and only if some retained table has $|T|=2c$.",
+      "title": "Sheffield–Xi’s question on exact local counts in finite abelian Cayley graphs"
+    },
+    "zh": {
+      "contribution": "冻结目标用逆元下标、有序加法三元组表及整数张成格中的非成员条件给出精确算术判据。反向构造在有限商中同时保留指定等式和非等式。",
+      "credit": "Nathan S. Sheffield 与 Zoe Xi 在 arXiv:2507.14473v1 第 1.2 节第 3 页及第 4 节第 5–7 页讨论有限阿贝尔凯莱图的分类，并将较早的完全图笛卡尔积构造归于 Caro、Lauri、Mifsud、Yuster 与 Zarb。TrureTuring 给出度数与局部边数均为五时的排除结果。",
+      "motivation": "对每个度数，Sheffield 和 Xi 问有限阿贝尔凯莱图能实现哪些精确的局部边数。原文分别给出可实现的构造区间与排除值的必要界。",
+      "statement": "对每个非负整数 $r$，精确确定哪些非负整数 $c$ 可以实现。实现所需的是某个有限阿贝尔群 $G$ 及其一个大小为 $r$ 的对称连接集 $S\\subseteq G$，满足\n\n$$\\left|\\{(x,y,z)\\in S^3 \\mid x+y=z\\}\\right|=2c.$$\n\nLean 目标给出一个枚举关系表的数值判据。令 $I=\\{0,\\ldots,r-1\\}$，并约定 $r=0$ 时 $I$ 为空。记 $e_i$ 为 $\\mathbb{Z}^r$ 的第 $i$ 个单位向量。对每个满足 $\\nu^2=\\operatorname{id}$ 的映射 $\\nu:I\\to I$ 及每个有序三元组集合 $T\\subseteq I^3$，取整数线性张成的格\n\n$$L=\\big\\langle e_i+e_{\\nu(i)}\\ (i\\in I),\\ e_i+e_j-e_k\\ ((i,j,k)\\in T)\\big\\rangle_{\\mathbb{Z}}\\subseteq\\mathbb{Z}^r.$$\n\n同时满足以下三个条件时保留该关系表。\n\n- 对每个 $i\\in I$，均有 $e_i\\notin L$。\n- 对任意不同的 $i,j\\in I$，均有 $e_i-e_j\\notin L$。\n- 对每个 $(i,j,k)\\in I^3\\setminus T$，均有 $e_i+e_j-e_k\\notin L$。\n\n证明 $c$ 可以实现，当且仅当某个保留的关系表满足 $|T|=2c$。",
+      "title": "Sheffield–Xi 关于有限阿贝尔凯莱图精确局部计数的问题"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-030521-19BF-SheffieldXiFiniteAbelianCayleyLocalCounts",
+  "review_scope": {
+    "boundary_cases": "For r=0 the empty witness and empty relation table give c=0. For r=1 a singleton symmetric connection set consists of an element of order two, which gives no additive triples and is represented by the relation 2e_0.",
+    "correspondence": {
+      "conclusion": "For every natural r,c, finite abelian realizability of the exact local count is equivalent to an admissible table of exactly 2c ordered relations. Each lattice-membership question is an integer linear solvability question.",
+      "correspondence": "A realization supplies the inverse permutation and the exact table, and evaluation certifies the exclusions. Conversely, the quotient by the span satisfies the relations and has a further finite quotient preserving the finitely many forbidden vectors as nonzero.",
+      "definitions": "The open neighborhood at the identity is S. Translating neighborhoods preserves incidence, and directing an edge from x to z gives the ordered triple (x,z−x,z). Fin r, the delta basis and the integer span encode labeled formal relations.",
+      "hypotheses": "The connection set is symmetric, omits zero and has exactly r elements in some finite additive commutative group. Restriction to the subgroup generated by S preserves all tested relations.",
+      "reviewer": "site-review-fKyYfz0s_ptpWxkavCdaVfGBHOJjh62dAgh3sv7KH8E",
+      "scope": "The classification concerns finite abelian Cayley graphs. The paper supplies partial intervals, and the separate Conjecture 1 addresses transfer from arbitrary triangle-regular graphs. The relation-table criterion is the chosen formulation of the exact classification.",
+      "source_statement": "Page 3, section 1.2 asks which values c admit exactly 2c ordered additive triples in a symmetric size-r set, with the abelian group allowed to vary. Section 4 on page 5 specifies finite abelian Cayley graphs."
+    },
+    "dependencies": "The graph interpretation uses translation and the edge-to-triple bijection. The two directions use evaluation from the free abelian group and finite quotients of a finitely generated abelian group that preserve a finite list of nonzero elements.",
+    "domains": "The inputs r,c are natural numbers, G is a finite additive commutative group with variable order, and the relations live in the free integer module on Fin r with T a finite set of ordered triples.",
+    "nonvacuity": "Every r has a witness at c=0, for example the r standard basis vectors in the direct power of the order-two group. No sum of two such vectors is another basis vector. A cyclic group of order r+1 with all nonzero elements gives the complete-graph endpoint.",
+    "preparer": "site-publication-f42b10366d2944d172392f08e7691d46e4570210",
+    "reviewer": "site-review-fKyYfz0s_ptpWxkavCdaVfGBHOJjh62dAgh3sv7KH8E",
+    "source_sha256": "fb0c2e29972699408badf671cfc89b0b1255e047495e31e3be7d60fd22055712",
+    "target_digest": "dc5011ec1b45d6d3483d56418582ff55bc8f277f057b5fc618277e52ec0320e6"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Nathan S. Sheffield",
+      "Zoe Xi"
+    ],
+    "locator": "arXiv:2507.14473v1, §1.2, p. 3, paragraph beginning “We show in Section 4”, and §§4.1–4.2, pp. 5–7. Printed and PDF page numbers coincide.",
+    "path": "README.md",
+    "prior_credit": "Caro, Lauri, Mifsud, Yuster and Zarb supply the lower construction range by products of cliques, as noted in §4. Sheffield and Xi give further construction intervals (Theorems 3 and 7) and necessary bounds (Theorems 4 and 8). The fixed TrureTuring refutation of Conjecture 1 independently excludes the single pair (5,5) for finite abelian Cayley graphs.",
+    "revision": "f42b10366d2944d172392f08e7691d46e4570210",
+    "sha256": "fb0c2e29972699408badf671cfc89b0b1255e047495e31e3be7d60fd22055712"
+  },
+  "source_digest": "fb0c2e29972699408badf671cfc89b0b1255e047495e31e3be7d60fd22055712",
+  "sources": {
+    "README.md": {
+      "sha256": "fb0c2e29972699408badf671cfc89b0b1255e047495e31e3be7d60fd22055712"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n/-- Counts ordered triples in the connection set, including repeated entries. -/\nnoncomputable def sheffieldXiCayleyTripleCount {G : Type} [AddCommGroup G] (S : Set G) : ℕ :=\n  Nat.card {t : S × S × S // (t.1 : G) + (t.2.1 : G) = (t.2.2 : G)}\n\n/-- Realization of a degree and local edge count by a finite abelian Cayley graph. -/\ndef sheffieldXiCayleyRealizable (r c : ℕ) : Prop :=\n  ∃ (G : Type) (_ : Finite G) (instG : AddCommGroup G),\n    letI : AddCommGroup G := instG\n    ∃ S : Set G,\n      0 ∉ S ∧ (∀ a ∈ S, -a ∈ S) ∧ Nat.card S = r ∧\n        sheffieldXiCayleyTripleCount S = 2 * c\n\ndef sheffieldXiCayleyBasisVector {r : ℕ} (i : Fin r) : Fin r → ℤ :=\n  fun j => if j = i then 1 else 0\n\n/-- The integer span of the specified inverse relations and ordered triple relations. -/\nnoncomputable def sheffieldXiCayleyRelationLattice {r : ℕ} (inv : Fin r → Fin r)\n    (T : Finset (Fin r × Fin r × Fin r)) : Submodule ℤ (Fin r → ℤ) :=\n  let e := @sheffieldXiCayleyBasisVector r\n  Submodule.span ℤ\n    ({v | ∃ i, v = e i + e (inv i)} ∪\n      {v | ∃ t ∈ T, v = e t.1 + e t.2.1 - e t.2.2})\n\n/-- A finite collection of candidate tables tested by integer lattice membership. -/\ndef sheffieldXiCayleyRelationCriterion (r c : ℕ) : Prop :=\n  ∃ (inv : Fin r → Fin r) (T : Finset (Fin r × Fin r × Fin r)),\n    let e := @sheffieldXiCayleyBasisVector r\n    let L := sheffieldXiCayleyRelationLattice inv T\n    Function.Involutive inv ∧ T.card = 2 * c ∧\n      (∀ i, e i ∉ L) ∧\n      (∀ i j, i ≠ j → e i - e j ∉ L) ∧\n      (∀ t : Fin r × Fin r × Fin r, t ∉ T → e t.1 + e t.2.1 - e t.2.2 ∉ L)\n\n/-- Sheffield–Xi, arXiv:2507.14473v1, §1.2, p. 3, expressed as an exact criterion. -/\ndef wishpool_target_prop : Prop :=\n  ∀ r c : ℕ, sheffieldXiCayleyRealizable r c ↔ sheffieldXiCayleyRelationCriterion r c\n",
+    "state": "preparing",
+    "target_digest": "dc5011ec1b45d6d3483d56418582ff55bc8f277f057b5fc618277e52ec0320e6"
+  },
+  "target_id": "proposition"
+}
